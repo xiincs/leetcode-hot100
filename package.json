@@ -1,0 +1,16 @@
+{
+  "name": "leetcode-hot100-visual",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Template-driven LeetCode Hot 100 interactive solutions with inline animations and Java code.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
