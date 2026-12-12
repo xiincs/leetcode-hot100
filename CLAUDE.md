@@ -12,8 +12,9 @@
    - `nodes` 的 key 必须是 `scene.nodes` 中已声明的 id；未列出的节点会保留上一状态，隐藏节点用 `is-hidden`。
    - `edges` 的 `from` / `to` 必须是已声明节点，`kind` 只支持 `fwd`、`rev`、`built`。
    - `pointers` 的 `key` 在单个 state 内唯一；未绑定节点时必须提供 `unboundX` 或 `yPct`，可选 `yRef` 对齐某一行。
-4. 运行 `npm run validate`，通过后再运行 `npm run build` 生成 `dist/`。
-5. `dist/` 是构建产物，不提交、不手动编辑；首页自动按 `id` 排序生成。
+4. 多用例：解法可用 `cases` 替代解法层的 `scene` + `states`。每个用例包含 `label`、`input`、`output`、`scene`、`states`；当用例数大于 1 时，动画区自动显示用例切换条。`problem.example` 作为页头默认展示，通常与第一个用例一致。
+5. 运行 `npm run validate`，通过后再运行 `npm run build` 生成 `dist/`。
+6. `dist/` 是构建产物，不提交、不手动编辑；首页自动按 `id` 排序生成。
 
 ## 渲染约定
 
@@ -21,6 +22,7 @@
 - 节点坐标使用舞台百分比（`x`、`y`）。可用状态类：`idle`、`active`、`ahead`、`done`、`new-head`、`ghost`、`is-hidden`，可组合（如 `done active`）。
 - 指针配色类：`prev`、`curr`、`next`、`head`、`newhead`、`slow`、`fast`、`left`、`right`。新增指针类需在 `src/styles/problem.css` 添加 `.ptr.p-<cls>` 配色。
 - 多行布局用 `scene.rowLabels`，配色类为 `origin-label` / `new-label`。
+- 多用例通过解法层 `cases` 声明，切换用例会重建场景并从第 1 步开始；代码与解法信息保持不变。
 - 动画与代码高亮共用同一份 `states`，不要另建步骤数据。
 
 ## 工作流

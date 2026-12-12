@@ -50,22 +50,26 @@ function renderTags(problem) {
 function renderExample(problem) {
   var example = problem.example;
   if (!example) return escapeHtml(problem.englishTitle || '');
+  var first = problem.solutions && problem.solutions[0];
+  var hasMultipleCases = first && Array.isArray(first.cases) && first.cases.length > 1;
+  var label = hasMultipleCases ? '用例 1' : '示例';
   return '<span>' + escapeHtml(problem.englishTitle || '') + '</span>' +
     '<span class="dot-sep" aria-hidden="true"></span>' +
-    '<span>示例 <span class="nums">' + escapeHtml(example.input) + '</span></span>' +
+    '<span><span id="exampleLabel">' + escapeHtml(label) + '</span> <span class="nums" id="exampleInput">' + escapeHtml(example.input) + '</span></span>' +
     '<span class="arrow">→</span>' +
-    '<span>输出 <b class="nums">' + escapeHtml(example.output) + '</b></span>';
+    '<span>输出 <b class="nums" id="exampleOutput">' + escapeHtml(example.output) + '</b></span>';
 }
 
 export function renderProblemPage(problem) {
   var first = problem.solutions[0];
-  var firstState = first.states[0];
+  var firstCase = (Array.isArray(first.cases) && first.cases[0]) || first;
+  var firstState = firstCase.states[0];
   var tabMarkup = renderTabs(problem.solutions);
   var tags = renderTags(problem);
   var example = renderExample(problem);
   var initialCode = renderCodeLines(first, firstState.line);
   var serialized = JSON.stringify(problem).replace(/</g, '\u003c');
-  var initialStep = formatStep(0, first.states.length);
+  var initialStep = formatStep(0, firstCase.states.length);
   var description = (problem.englishTitle || problem.title) + ' / ' + problem.difficulty + ' / ' +
     (problem.tags || []).join(' / ') + ' / 交互动画与 Java 题解。';
 
@@ -110,6 +114,11 @@ export function renderProblemPage(problem) {
           </div>
         </div>
         <span class="step-pill" id="stepPill">${initialStep}</span>
+      </div>
+
+      <div class="case-bar" id="caseBar" hidden>
+        <span class="case-kicker">用例</span>
+        <div class="case-options" id="caseOptions" role="tablist" aria-label="选择用例"></div>
       </div>
 
       <div class="stage-wrap">
@@ -188,5 +197,10 @@ export function problemOutputPath(problem) {
 export { totalStepsForProblem };
 
 function totalStepsForProblem(problem) {
-  return problem.solutions.reduce(function (sum, solution) { return sum + solution.states.length; }, 0);
+  return problem.solutions.reduce(function (sum, solution) {
+    var cases = Array.isArray(solution.cases) && solution.cases.length ? solution.cases : [solution];
+    return sum + cases.reduce(function (count, item) {
+      return count + (Array.isArray(item.states) ? item.states.length : 0);
+    }, 0);
+  }, 0);
 }

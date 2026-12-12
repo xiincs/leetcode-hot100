@@ -67,6 +67,20 @@ export default {
 
 `states` 是唯一的动画时间线，`line` 引用 `code` 中的 1-based 行号。
 
+同一解法可以提供多个用例，用 `cases` 替代解法层的 `scene` + `states`：
+
+```js
+cases: [{
+  label: '偶数长度',
+  input: '1 → 2 → 3 → 3 → 2 → 1',
+  output: 'true',
+  scene: { /* ... */ },
+  states: [ /* ... */ ]
+}]
+```
+
+用例数大于 1 时，动画区会自动显示切换条；页头示例会跟随当前用例更新。
+
 ## 新增题目
 
 1. 在 `src/content/` 新建 `<id>-<slug>.mjs` 并编写内容数据。

@@ -15,6 +15,18 @@
   var solutions = Array.isArray(problem.solutions) ? problem.solutions : [];
   if (!solutions.length) return;
 
+  solutions.forEach(function (solution) {
+    if (!Array.isArray(solution.cases) || !solution.cases.length) {
+      solution.cases = [{
+        label: '',
+        input: problem.example ? problem.example.input : '',
+        output: problem.example ? problem.example.output : '',
+        scene: solution.scene,
+        states: solution.states || []
+      }];
+    }
+  });
+
   var ICONS = {
     play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.8 2.7c0-.5.55-.8.98-.55l7.1 4.75c.4.27.4.85 0 1.12l-7.1 4.75a.65.65 0 0 1-.98-.55V2.7Z"/></svg>',
     pause: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.7" y="2.7" width="3" height="10.6" rx=".8"/><rect x="9.3" y="2.7" width="3" height="10.6" rx=".8"/></svg>',
@@ -448,6 +460,11 @@
   /* ───────────────── Page controller ───────────────── */
 
   var tabsEl = document.getElementById('tabs');
+  var caseBarEl = document.getElementById('caseBar');
+  var caseOptionsEl = document.getElementById('caseOptions');
+  var exampleLabelEl = document.getElementById('exampleLabel');
+  var exampleInputEl = document.getElementById('exampleInput');
+  var exampleOutputEl = document.getElementById('exampleOutput');
   var stageEl = document.getElementById('stage');
   var methodNumEl = document.getElementById('methodNum');
   var methodTitleEl = document.getElementById('methodTitle');
@@ -471,6 +488,7 @@
 
   var tabEls = tabsEl ? Array.from(tabsEl.querySelectorAll('.tab')) : [];
   var solutionIndex = 0;
+  var caseIndex = 0;
   var stepIndex = 0;
   var view = null;
   var playing = false;
@@ -485,8 +503,55 @@
     return solutions[solutionIndex];
   }
 
+  function currentCases() {
+    return currentSolution().cases;
+  }
+
+  function clampCaseIndex() {
+    var count = currentCases().length;
+    if (caseIndex >= count) caseIndex = count - 1;
+    if (caseIndex < 0) caseIndex = 0;
+  }
+
+  function currentCase() {
+    clampCaseIndex();
+    return currentCases()[caseIndex];
+  }
+
+  function updateExample() {
+    var cases = currentCases();
+    var item = currentCase();
+    if (exampleLabelEl) exampleLabelEl.textContent = cases.length > 1 ? '用例 ' + (caseIndex + 1) : '示例';
+    if (exampleInputEl) exampleInputEl.textContent = item.input || '';
+    if (exampleOutputEl) {
+      exampleOutputEl.textContent = item.output || '';
+      exampleOutputEl.classList.toggle('is-false', item.output === 'false');
+    }
+  }
+
+  function renderCaseBar() {
+    if (!caseBarEl || !caseOptionsEl) return;
+    var cases = currentCases();
+    if (cases.length <= 1) {
+      caseBarEl.hidden = true;
+      caseOptionsEl.innerHTML = '';
+      updateExample();
+      return;
+    }
+    caseBarEl.hidden = false;
+    caseOptionsEl.innerHTML = cases.map(function (item, index) {
+      var active = index === caseIndex;
+      return '<button class="case-option' + (active ? ' active' : '') + '" role="tab" aria-selected="' + active + '" data-case-index="' + index + '" id="case-' + index + '" tabindex="' + (active ? 0 : -1) + '">' +
+        '<span class="case-num">' + (index + 1) + '</span>' +
+        '<span class="case-main"><b>' + escapeHtml(item.input || '') + '</b><small>' + escapeHtml(item.label || ('用例 ' + (index + 1))) + '</small></span>' +
+        '<span class="case-out' + (item.output === 'false' ? ' is-false' : '') + '">' + escapeHtml(item.output || '') + '</span>' +
+      '</button>';
+    }).join('');
+    updateExample();
+  }
+
   function updatePlayButton() {
-    var last = currentSolution().states.length - 1;
+    var last = currentCase().states.length - 1;
     if (playing) {
       playIconEl.innerHTML = ICONS.pause;
       playLabelEl.textContent = '暂停';
@@ -500,7 +565,7 @@
   }
 
   function updateControls() {
-    var states = currentSolution().states;
+    var states = currentCase().states;
     var last = states.length - 1;
     stepPillEl.innerHTML = '步骤 <b>' + pad(stepIndex + 1) + '</b> / ' + pad(states.length);
     btnPrev.disabled = stepIndex <= 0;
@@ -519,7 +584,7 @@
   }
 
   function applyStep(index) {
-    var states = currentSolution().states;
+    var states = currentCase().states;
     stepIndex = Math.max(0, Math.min(index, states.length - 1));
     var state = states[stepIndex];
     if (view) view.render(state);
@@ -539,7 +604,7 @@
 
   function startPlayback(delay) {
     if (playing) return;
-    var states = currentSolution().states;
+    var states = currentCase().states;
     var last = states.length - 1;
     if (stepIndex >= last) applyStep(0);
     playing = true;
@@ -548,7 +613,7 @@
 
     var tick = function () {
       if (!playing) return;
-      var lastNow = currentSolution().states.length - 1;
+      var lastNow = currentCase().states.length - 1;
       if (stepIndex >= lastNow) {
         stopPlayback();
         return;
@@ -596,15 +661,28 @@
     });
   }
 
-  function selectSolution(index) {
-    stopPlayback();
+  function mountCurrentCase() {
     if (view) {
       view.destroy();
       view = null;
     }
+    var solution = currentSolution();
+    var caseData = currentCase();
+    var Renderer = SCENE_RENDERERS[caseData.scene.type];
+    if (!Renderer) {
+      stageEl.innerHTML = '<div class="scene-error">暂不支持的动画类型：' + escapeHtml(caseData.scene.type) + '</div>';
+      return;
+    }
+    view = new Renderer(stageEl, { scene: caseData.scene, legend: solution.legend });
+    applyStep(0);
+  }
+
+  function selectSolution(index) {
+    stopPlayback();
 
     solutionIndex = index;
     stepIndex = 0;
+    clampCaseIndex();
     var solution = currentSolution();
 
     tabEls.forEach(function (el, i) {
@@ -623,14 +701,19 @@
     metaIdeaEl.textContent = solution.idea;
 
     renderCode(solution);
-    var Renderer = SCENE_RENDERERS[solution.scene.type];
-    if (!Renderer) {
-      stageEl.innerHTML = '<div class="scene-error">暂不支持的动画类型：' + escapeHtml(solution.scene.type) + '</div>';
-    } else {
-      view = new Renderer(stageEl, solution);
-      applyStep(0);
-    }
+    renderCaseBar();
+    mountCurrentCase();
     fitCode();
+  }
+
+  function selectCase(index) {
+    if (index === caseIndex) return;
+    stopPlayback();
+    caseIndex = index;
+    clampCaseIndex();
+    stepIndex = 0;
+    renderCaseBar();
+    mountCurrentCase();
   }
 
   function manualStep(delta) {
@@ -668,6 +751,25 @@
         : (solutionIndex - 1 + solutions.length) % solutions.length;
       selectSolution(next);
       tabEls[next].focus();
+    });
+  }
+
+  if (caseOptionsEl) {
+    caseOptionsEl.addEventListener('click', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('.case-option') : null;
+      if (!target) return;
+      selectCase(Number(target.dataset.caseIndex));
+    });
+    caseOptionsEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var count = currentCases().length;
+      var next = e.key === 'ArrowRight'
+        ? (caseIndex + 1) % count
+        : (caseIndex - 1 + count) % count;
+      selectCase(next);
+      var el = caseOptionsEl.querySelector('[data-case-index="' + next + '"]');
+      if (el) el.focus();
     });
   }
 

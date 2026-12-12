@@ -64,21 +64,26 @@ export function validateProblem(problem, options) {
       if (!Array.isArray(solution.code) || solution.code.length === 0) {
         error(sp + '.code', '至少需要一行代码');
       }
-      if (!Array.isArray(solution.states) || solution.states.length === 0) {
-        error(sp + '.states', '至少需要一个动画步骤');
-      }
-      if (!isObject(solution.scene)) {
-        error(sp + '.scene', '必须是对象');
+      const codeLen = Array.isArray(solution.code) ? solution.code.length : 0;
+
+      if (solution.cases != null) {
+        if (!Array.isArray(solution.cases) || solution.cases.length === 0) {
+          error(sp + '.cases', '必须是非空数组');
+        } else {
+          solution.cases.forEach((caseData, ci) => {
+            const cp = sp + '.cases[' + ci + ']';
+            if (!isObject(caseData)) {
+              error(cp, '必须是对象');
+              return;
+            }
+            if (!hasText(caseData.input)) error(cp + '.input', '不能为空');
+            if (!hasText(caseData.output)) error(cp + '.output', '不能为空');
+            if (caseData.label != null && !hasText(caseData.label)) error(cp + '.label', '不能为空');
+            validateSceneStates(cp, caseData.scene, caseData.states, codeLen, error);
+          });
+        }
       } else {
-        if (!SUPPORTED_SCENES.has(solution.scene.type)) {
-          error(sp + '.scene.type', '不支持：' + solution.scene.type);
-        }
-        if (!Array.isArray(solution.scene.nodes) || solution.scene.nodes.length === 0) {
-          error(sp + '.scene.nodes', '至少需要一个节点');
-        }
-        if (solution.scene.rowLabels != null && !Array.isArray(solution.scene.rowLabels)) {
-          error(sp + '.scene.rowLabels', '必须是数组');
-        }
+        validateSceneStates(sp, solution.scene, solution.states, codeLen, error);
       }
 
       if (Array.isArray(solution.legend)) {
@@ -88,82 +93,99 @@ export function validateProblem(problem, options) {
           }
         });
       }
-
-      const nodeIds = new Set();
-      if (isObject(solution.scene) && Array.isArray(solution.scene.nodes)) {
-        solution.scene.nodes.forEach((node, ni) => {
-          if (!isObject(node) || !hasText(node.id)) {
-            error(sp + '.scene.nodes[' + ni + ']', '需要 id');
-            return;
-          }
-          if (nodeIds.has(node.id)) error(sp + '.scene.nodes[' + ni + '].id', '重复：' + node.id);
-          nodeIds.add(node.id);
-        });
-      }
-
-      const codeLen = Array.isArray(solution.code) ? solution.code.length : 0;
-
-      if (Array.isArray(solution.states)) {
-        solution.states.forEach((state, sti) => {
-          const stp = sp + '.states[' + sti + ']';
-          if (!isObject(state)) {
-            error(stp, '必须是对象');
-            return;
-          }
-          if (!hasText(state.explain)) error(stp + '.explain', '不能为空');
-          if (!isObject(state.hud) || !hasText(state.hud.label) || !hasText(state.hud.value)) {
-            error(stp + '.hud', '需要 label 和 value');
-          }
-          if (!isObject(state.nodes) || Object.keys(state.nodes).length === 0) {
-            error(stp + '.nodes', '至少需要一个节点状态');
-          } else {
-            Object.keys(state.nodes).forEach(function (id) {
-              if (!nodeIds.has(id)) error(stp + '.nodes.' + id, '引用了未声明的节点');
-            });
-          }
-          if (!Array.isArray(state.edges)) error(stp + '.edges', '必须是数组');
-          else {
-            state.edges.forEach(function (edge, ei) {
-              if (!isObject(edge) || !nodeIds.has(edge.from) || !nodeIds.has(edge.to)) {
-                error(stp + '.edges[' + ei + ']', 'from/to 必须引用已声明节点');
-              } else if (!EDGE_KINDS.has(edge.kind)) {
-                error(stp + '.edges[' + ei + '].kind', '不支持：' + edge.kind);
-              }
-            });
-          }
-          if (!Array.isArray(state.pointers)) error(stp + '.pointers', '必须是数组');
-          else {
-            const keys = new Set();
-            state.pointers.forEach(function (pointer, pi) {
-              if (!isObject(pointer) || !hasText(pointer.key) || !hasText(pointer.text) || !hasText(pointer.cls)) {
-                error(stp + '.pointers[' + pi + ']', '需要 key、text、cls');
-                return;
-              }
-              if (keys.has(pointer.key)) error(stp + '.pointers[' + pi + '].key', '重复：' + pointer.key);
-              keys.add(pointer.key);
-              if (pointer.node != null && !nodeIds.has(pointer.node)) {
-                error(stp + '.pointers[' + pi + '].node', '引用未声明节点：' + pointer.node);
-              }
-              if (pointer.node == null && pointer.unboundX == null && pointer.yPct == null) {
-                error(stp + '.pointers[' + pi + ']', '未绑定节点时必须提供 unboundX 或 yPct');
-              }
-            });
-          }
-          if (state.frames != null && !Array.isArray(state.frames)) {
-            error(stp + '.frames', '必须是数组');
-          }
-          if (!Array.isArray(state.line)) error(stp + '.line', '必须是数组');
-          else {
-            state.line.forEach(function (line) {
-              if (!Number.isInteger(line) || line < 1 || line > codeLen) {
-                error(stp + '.line', '代码行越界：' + line);
-              }
-            });
-          }
-        });
-      }
     });
   }
 
   if (errors.length) throw new ValidationError(errors);
+}
+
+function validateSceneStates(prefix, scene, states, codeLen, error) {
+  const nodeIds = new Set();
+
+  if (!isObject(scene)) {
+    error(prefix + '.scene', '必须是对象');
+  } else {
+    if (!SUPPORTED_SCENES.has(scene.type)) {
+      error(prefix + '.scene.type', '不支持：' + scene.type);
+    }
+    if (!Array.isArray(scene.nodes) || scene.nodes.length === 0) {
+      error(prefix + '.scene.nodes', '至少需要一个节点');
+    }
+    if (scene.rowLabels != null && !Array.isArray(scene.rowLabels)) {
+      error(prefix + '.scene.rowLabels', '必须是数组');
+    }
+    if (Array.isArray(scene.nodes)) {
+      scene.nodes.forEach((node, ni) => {
+        if (!isObject(node) || !hasText(node.id)) {
+          error(prefix + '.scene.nodes[' + ni + ']', '需要 id');
+          return;
+        }
+        if (nodeIds.has(node.id)) error(prefix + '.scene.nodes[' + ni + '].id', '重复：' + node.id);
+        nodeIds.add(node.id);
+      });
+    }
+  }
+
+  if (!Array.isArray(states) || states.length === 0) {
+    error(prefix + '.states', '至少需要一个动画步骤');
+    return;
+  }
+
+  states.forEach((state, sti) => {
+    const stp = prefix + '.states[' + sti + ']';
+    if (!isObject(state)) {
+      error(stp, '必须是对象');
+      return;
+    }
+    if (!hasText(state.explain)) error(stp + '.explain', '不能为空');
+    if (!isObject(state.hud) || !hasText(state.hud.label) || !hasText(state.hud.value)) {
+      error(stp + '.hud', '需要 label 和 value');
+    }
+    if (!isObject(state.nodes) || Object.keys(state.nodes).length === 0) {
+      error(stp + '.nodes', '至少需要一个节点状态');
+    } else {
+      Object.keys(state.nodes).forEach(function (id) {
+        if (!nodeIds.has(id)) error(stp + '.nodes.' + id, '引用了未声明的节点');
+      });
+    }
+    if (!Array.isArray(state.edges)) error(stp + '.edges', '必须是数组');
+    else {
+      state.edges.forEach(function (edge, ei) {
+        if (!isObject(edge) || !nodeIds.has(edge.from) || !nodeIds.has(edge.to)) {
+          error(stp + '.edges[' + ei + ']', 'from/to 必须引用已声明节点');
+        } else if (!EDGE_KINDS.has(edge.kind)) {
+          error(stp + '.edges[' + ei + '].kind', '不支持：' + edge.kind);
+        }
+      });
+    }
+    if (!Array.isArray(state.pointers)) error(stp + '.pointers', '必须是数组');
+    else {
+      const keys = new Set();
+      state.pointers.forEach(function (pointer, pi) {
+        if (!isObject(pointer) || !hasText(pointer.key) || !hasText(pointer.text) || !hasText(pointer.cls)) {
+          error(stp + '.pointers[' + pi + ']', '需要 key、text、cls');
+          return;
+        }
+        if (keys.has(pointer.key)) error(stp + '.pointers[' + pi + '].key', '重复：' + pointer.key);
+        keys.add(pointer.key);
+        if (pointer.node != null && !nodeIds.has(pointer.node)) {
+          error(stp + '.pointers[' + pi + '].node', '引用未声明节点：' + pointer.node);
+        }
+        if (pointer.node == null && pointer.unboundX == null && pointer.yPct == null) {
+          error(stp + '.pointers[' + pi + ']', '未绑定节点时必须提供 unboundX 或 yPct');
+        }
+      });
+    }
+    if (state.frames != null && !Array.isArray(state.frames)) {
+      error(stp + '.frames', '必须是数组');
+    }
+    if (!Array.isArray(state.line)) error(stp + '.line', '必须是数组');
+    else {
+      state.line.forEach(function (line) {
+        if (!Number.isInteger(line) || line < 1 || line > codeLen) {
+          error(stp + '.line', '代码行越界：' + line);
+        }
+      });
+    }
+  });
 }
