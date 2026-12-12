@@ -936,6 +936,29 @@
     color:#55677f;
   }
   .stage.scene-bars .node .node-val{transform:none;}
+  .stage.scene-bars .node.bar-short .node-val{
+    position:absolute;left:50%;bottom:calc(100% + 4px);
+    transform:translateX(-50%);
+    font-size:9.5px;font-weight:700;color:#8494a9;
+  }
+  .stage.scene-bars .legend-swatch.chip.water{background:#a9cdf2;}
+
+  /* 柱状图上的雨水层 */
+  .bar-water{
+    position:absolute;
+    transform:translateX(-50%);
+    z-index:2;
+    pointer-events:none;
+    border-radius:2px 2px 0 0;
+    background:linear-gradient(180deg,#d7eafc 0%,#a9cdf2 100%);
+    border-top:1.5px solid #82b9ea;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+    opacity:0;
+    transition:
+      top .58s cubic-bezier(.2,.8,.2,1),
+      height .58s cubic-bezier(.2,.8,.2,1),
+      opacity .28s ease;
+  }
 
   /* Hash-map panel */
   .map-panel{

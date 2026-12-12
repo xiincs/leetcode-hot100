@@ -179,6 +179,18 @@ function validateSceneStates(prefix, scene, states, codeLen, error) {
     if (state.frames != null && !Array.isArray(state.frames)) {
       error(stp + '.frames', '必须是数组');
     }
+    if (state.water != null) {
+      if (!isObject(state.water)) {
+        error(stp + '.water', '必须是对象');
+      } else {
+        Object.keys(state.water).forEach(function (id) {
+          if (!nodeIds.has(id)) error(stp + '.water.' + id, '引用了未声明的节点');
+          else if (typeof state.water[id] !== 'number' || !isFinite(state.water[id]) || state.water[id] < 0) {
+            error(stp + '.water.' + id, '必须是非负数字');
+          }
+        });
+      }
+    }
     if (state.map != null) {
       if (!isObject(state.map)) {
         error(stp + '.map', '必须是对象');

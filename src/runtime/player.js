@@ -539,6 +539,7 @@
     constructor(stage, solution) {
       super(stage, solution);
       stage.classList.add('scene-bars');
+      this.waterEls = new Map();
       var width = solution.scene && solution.scene.barWidth;
       if (width != null) {
         this.nodeDefs.forEach(function (def) {
@@ -548,11 +549,20 @@
       }
     }
 
+    waterWidth() {
+      var scene = this.scene || {};
+      if (scene.waterWidth != null) return scene.waterWidth;
+      if (scene.barWidth != null) return scene.barWidth;
+      return 14;
+    }
+
     render(state) {
       var scene = this.scene || {};
       var baseline = scene.baseline != null ? scene.baseline : 74;
       var topReserve = scene.topReserve != null ? scene.topReserve : 18;
       var maxValue = 0;
+      var self = this;
+      var shortIds = [];
 
       this.nodeDefs.forEach(function (def) {
         var value = Number(def.value);
@@ -567,6 +577,7 @@
         if (!isFinite(value) || value < 0) value = 0;
         var heightPct = maxValue > 0 ? (value / maxValue) * (baseline - topReserve) : 0;
         heightPct = Math.max(1.6, heightPct);
+        if (heightPct < 9) shortIds.push(id);
         nodes[id] = { x: data.x, y: baseline - heightPct / 2, state: data.state };
         var el = this.nodeEls[id];
         if (el) el.style.height = heightPct.toFixed(2) + '%';
@@ -576,10 +587,51 @@
       Object.keys(state).forEach(function (key) { merged[key] = state[key]; });
       merged.nodes = nodes;
       super.render(merged);
+
+      shortIds.forEach(function (id) {
+        if (self.nodeEls[id]) self.nodeEls[id].classList.add('bar-short');
+      });
+
+      this.renderWater(state, maxValue, baseline, topReserve);
+    }
+
+    renderWater(state, maxValue, baseline, topReserve) {
+      var water = state.water || {};
+      var width = this.waterWidth();
+      var range = baseline - topReserve;
+      var self = this;
+
+      this.nodeDefs.forEach(function (def) {
+        var el = self.waterEls.get(def.id);
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'bar-water';
+          el.style.width = width + '%';
+          self.stage.appendChild(el);
+          self.waterEls.set(def.id, el);
+        }
+
+        var value = Number(def.value);
+        if (!isFinite(value) || value < 0) value = 0;
+        var level = water[def.id] != null ? Number(water[def.id]) : NaN;
+        var fill = isFinite(level) ? Math.max(0, level - value) : 0;
+        var data = state.nodes && state.nodes[def.id];
+
+        if (maxValue <= 0 || fill <= 0 || !data) {
+          el.style.opacity = '0';
+          return;
+        }
+
+        el.style.left = data.x + '%';
+        el.style.top = (baseline - ((value + fill) / maxValue) * range) + '%';
+        el.style.height = ((fill / maxValue) * range) + '%';
+        el.style.opacity = '1';
+      });
     }
 
     destroy() {
       this.stage.classList.remove('scene-bars');
+      this.waterEls.clear();
       super.destroy();
     }
   }
