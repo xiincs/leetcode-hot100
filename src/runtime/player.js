@@ -110,9 +110,9 @@
     return Number(String(id).slice(1));
   }
 
-  /* ───────────────── Linked-list scene renderer ───────────────── */
+  /* ───────────────── Node scene renderer (linked-list / array) ───────────────── */
 
-  class LinkedScene {
+  class NodeScene {
     constructor(stage, solution) {
       this.stage = stage;
       this.solution = solution;
@@ -122,6 +122,8 @@
       this.edgeEls = new Map();
       this.pointerEls = new Map();
       this.frameEls = new Map();
+      this.mapChipEls = new Map();
+      this.mapEmptyEl = null;
       this.pointerStates = [];
       this.edgeStates = new Map();
       this.state = null;
@@ -151,7 +153,8 @@
         '</svg>' +
         '<div class="node-layer"></div>' +
         '<div class="pointer-layer"></div>' +
-        '<div class="stack-layer"><div class="stack-row"></div></div>';
+        '<div class="stack-layer"><div class="stack-row"></div></div>' +
+        '<div class="map-panel" style="display:none"><span class="map-title"></span><div class="map-chips"></div></div>';
 
       this.hudLabel = this.stage.querySelector('.hud-label');
       this.hudValue = this.stage.querySelector('.hud-value');
@@ -160,6 +163,9 @@
       this.nodeLayer = this.stage.querySelector('.node-layer');
       this.pointerLayer = this.stage.querySelector('.pointer-layer');
       this.stackRow = this.stage.querySelector('.stack-row');
+      this.mapPanel = this.stage.querySelector('.map-panel');
+      this.mapTitle = this.stage.querySelector('.map-title');
+      this.mapChipsEl = this.stage.querySelector('.map-chips');
 
       if (!legendItems.length) this.legendEl.style.display = 'none';
 
@@ -175,10 +181,14 @@
       var self = this;
       this.nodeDefs.forEach(function (def) {
         var el = document.createElement('div');
-        el.className = 'node' + (def.ghost ? ' ghost' : '');
+        el.className = 'node' + (def.ghost ? ' ghost' : '') + (def.cell ? ' array-cell' : '');
         el.dataset.node = def.id;
         var content = def.ghost ? (def.label || '∅') : (def.label != null ? def.label : def.value);
-        el.innerHTML = '<span class="node-val">' + escapeHtml(content) + '</span>';
+        var inner = '<span class="node-val">' + escapeHtml(content) + '</span>';
+        if (def.index != null) {
+          inner += '<span class="node-idx">' + escapeHtml(def.index) + '</span>';
+        }
+        el.innerHTML = inner;
         self.nodeLayer.appendChild(el);
         self.nodeEls[def.id] = el;
       });
@@ -200,7 +210,7 @@
         if (!data) return;
         el.style.left = data.x + '%';
         el.style.top = data.y + '%';
-        el.className = 'node' + (def && def.ghost ? ' ghost' : '') + ' ' + (data.state || 'idle');
+        el.className = 'node' + (def && def.ghost ? ' ghost' : '') + (def && def.cell ? ' array-cell' : '') + ' ' + (data.state || 'idle');
       });
 
       this.hudLabel.textContent = state.hud ? state.hud.label : '';
@@ -209,9 +219,55 @@
       this.renderEdges(state.edges || []);
       this.renderPointers(state.pointers || []);
       this.renderFrames(state.frames || []);
+      this.renderMap(state.map);
 
       this.updateGeometry();
       this.follow(680);
+    }
+
+    renderMap(mapData) {
+      if (!this.mapPanel) return;
+      if (!mapData) {
+        this.mapPanel.style.display = 'none';
+        return;
+      }
+
+      this.mapPanel.style.display = '';
+      this.mapTitle.textContent = mapData.title || '';
+
+      var entries = Array.isArray(mapData.entries) ? mapData.entries : [];
+      var present = new Set();
+      var self = this;
+
+      entries.forEach(function (entry) {
+        var key = 'k:' + entry.key;
+        present.add(key);
+        var el = self.mapChipEls.get(key);
+        if (!el) {
+          el = document.createElement('span');
+          el.innerHTML = '<span class="mc-key"></span><span class="mc-arrow">→</span><span class="mc-val"></span>';
+          self.mapChipsEl.appendChild(el);
+          self.mapChipEls.set(key, el);
+        }
+        el.querySelector('.mc-key').textContent = entry.key;
+        el.querySelector('.mc-val').textContent = entry.value;
+        el.className = 'map-chip' + (entry.state ? ' is-' + entry.state : '');
+      });
+
+      this.mapChipEls.forEach(function (el, key) {
+        if (!present.has(key)) {
+          el.remove();
+          self.mapChipEls.delete(key);
+        }
+      });
+
+      if (!this.mapEmptyEl) {
+        this.mapEmptyEl = document.createElement('span');
+        this.mapEmptyEl.className = 'map-empty';
+        this.mapEmptyEl.textContent = '（空）';
+        this.mapChipsEl.appendChild(this.mapEmptyEl);
+      }
+      this.mapEmptyEl.style.display = entries.length ? 'none' : '';
     }
 
     renderEdges(edges) {
@@ -454,7 +510,8 @@
   }
 
   var SCENE_RENDERERS = {
-    'linked-list': LinkedScene
+    'linked-list': NodeScene,
+    'array': NodeScene
   };
 
   /* ───────────────── Page controller ───────────────── */

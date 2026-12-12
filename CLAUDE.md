@@ -18,7 +18,8 @@
 
 ## 渲染约定
 
-- 场景类型目前仅支持 `linked-list`。新增场景类型需在 `src/runtime/player.js` 的 `SCENE_RENDERERS` 注册渲染器，并在 `src/lib/validate.mjs` 的 `SUPPORTED_SCENES` 放行。
+- 场景类型目前支持 `linked-list` 与 `array`。新增场景类型需在 `src/runtime/player.js` 的 `SCENE_RENDERERS` 注册渲染器，并在 `src/lib/validate.mjs` 的 `SUPPORTED_SCENES` 放行。
+- `array` 场景节点用 `{ id, value, index, cell: true }` 声明，`index` 会渲染为下标徽标；state 可选 `map: { title, entries: [{ key, value, state? }] }` 在舞台底部渲染哈希表面板（`state` 支持 `hit` / `fresh`）。
 - 节点坐标使用舞台百分比（`x`、`y`）。可用状态类：`idle`、`active`、`ahead`、`done`、`new-head`、`ghost`、`is-hidden`，可组合（如 `done active`）。
 - 指针配色类：`prev`、`curr`、`next`、`head`、`newhead`、`slow`、`fast`、`left`、`right`。新增指针类需在 `src/styles/problem.css` 添加 `.ptr.p-<cls>` 配色。
 - 多行布局用 `scene.rowLabels`，配色类为 `origin-label` / `new-label`。

@@ -1,4 +1,4 @@
-const SUPPORTED_SCENES = new Set(['linked-list']);
+const SUPPORTED_SCENES = new Set(['linked-list', 'array']);
 const EDGE_KINDS = new Set(['fwd', 'rev', 'built']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -178,6 +178,22 @@ function validateSceneStates(prefix, scene, states, codeLen, error) {
     }
     if (state.frames != null && !Array.isArray(state.frames)) {
       error(stp + '.frames', '必须是数组');
+    }
+    if (state.map != null) {
+      if (!isObject(state.map)) {
+        error(stp + '.map', '必须是对象');
+      } else {
+        if (state.map.title != null && !hasText(state.map.title)) error(stp + '.map.title', '不能为空');
+        if (!Array.isArray(state.map.entries)) {
+          error(stp + '.map.entries', '必须是数组');
+        } else {
+          state.map.entries.forEach(function (entry, mi) {
+            if (!isObject(entry) || !hasText(entry.key) || !hasText(entry.value)) {
+              error(stp + '.map.entries[' + mi + ']', '需要 key 和 value 文本');
+            }
+          });
+        }
+      }
     }
     if (!Array.isArray(state.line)) error(stp + '.line', '必须是数组');
     else {
