@@ -834,6 +834,14 @@
   .ptr.p-left{--ptr-c:#2563eb;--ptr-bg:#eff6ff;--ptr-bd:#bfdbfe;}
   .ptr.p-right{--ptr-c:#7c3aed;--ptr-bg:#f7f3ff;--ptr-bd:#ddd6fe;}
 
+  /* Binary-tree scene */
+  .stage.scene-tree{--node-size:clamp(38px, 3.6vw, 54px);}
+  .stage.scene-tree .node{border-radius:50%;}
+  .stage.scene-tree .node.ghost{border-radius:50%;}
+  .stage.scene-tree .edge.fwd{stroke:#bcc7d6;stroke-width:1.7;marker-end:none;}
+  .stage.scene-tree .edge.rev{stroke:#f5a623;stroke-width:2.1;marker-end:none;}
+  .stage.scene-tree .edge.built{stroke:#f5a623;stroke-width:2.1;marker-end:none;}
+
   /* Array scene */
   .node.array-cell{
     width:calc(var(--node-size) * 1.12);

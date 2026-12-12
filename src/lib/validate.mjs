@@ -1,4 +1,4 @@
-const SUPPORTED_SCENES = new Set(['linked-list', 'array']);
+const SUPPORTED_SCENES = new Set(['linked-list', 'array', 'binary-tree']);
 const EDGE_KINDS = new Set(['fwd', 'rev', 'built']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

@@ -509,9 +509,36 @@
     }
   }
 
+  class TreeScene extends NodeScene {
+    constructor(stage, solution) {
+      super(stage, solution);
+      stage.classList.add('scene-tree');
+    }
+
+    edgePath(kind, fromEl, toEl) {
+      var a = this.rect(fromEl);
+      var b = this.rect(toEl);
+      var sx = a.cx;
+      var sy = a.y + a.h - 2;
+      var tx = b.cx;
+      var ty = b.y + 2;
+      var mid = (sy + ty) / 2;
+      return 'M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) +
+        ' C ' + sx.toFixed(1) + ' ' + mid.toFixed(1) + ', ' +
+        tx.toFixed(1) + ' ' + mid.toFixed(1) + ', ' +
+        tx.toFixed(1) + ' ' + ty.toFixed(1);
+    }
+
+    destroy() {
+      this.stage.classList.remove('scene-tree');
+      super.destroy();
+    }
+  }
+
   var SCENE_RENDERERS = {
     'linked-list': NodeScene,
-    'array': NodeScene
+    'array': NodeScene,
+    'binary-tree': TreeScene
   };
 
   /* ───────────────── Page controller ───────────────── */
