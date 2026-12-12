@@ -914,6 +914,7 @@
   .legend-swatch.chip.match{background:#3b82f6;}
   .legend-swatch.chip.hit{background:#16a34a;}
   .legend-swatch.chip.fresh{background:#f59e0b;}
+  .legend-swatch.chip.done{background:#f0cf99;}
 
 
 /* Page transitions */
