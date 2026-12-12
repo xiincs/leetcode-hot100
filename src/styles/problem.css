@@ -913,6 +913,16 @@
     color:#9aa7b8;
     font-variant-numeric:tabular-nums;
   }
+  /* 网格题的水域格子 */
+  .node.water{
+    border-color:#dce8f5;
+    background:#f3f7fc;
+    color:#b3c2d4;
+    box-shadow:none;
+    font-weight:620;
+  }
+  .legend-swatch.chip.water{background:#c9d9ec;}
+  .legend-swatch.chip.ahead{background:#c4b5fd;}
 
   /* Hash-map panel */
   .map-panel{
