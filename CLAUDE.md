@@ -1,0 +1,29 @@
+# 项目约定
+
+## 题目添加 SOP
+
+1. 阅读现有题目作为模板：`src/content/206-reverse-linked-list.mjs`（多解法、双行布局）或 `src/content/141-linked-list-cycle.mjs`（单解法）。
+2. 新建 `src/content/<id>-<slug>.mjs`，ES module 默认导出题目对象：
+   - 元信息：`id`（正整数）、`slug`（kebab-case）、`title`、`englishTitle`、`difficulty`、`tags`、`example { input, output }`。
+   - `solutions[]`：每个解法需要 `id`、`num`、`tabLabel`、`tabSmall`、`title`、`sub`、`file`、`time`、`space`、`idea`、`speed`、`legend`、`scene`、`code`、`states`。
+3. 编写 `code`（Java 代码行数组）和 `states`（唯一动画时间线）：
+   - `line` 是 1-based 行号数组，每行必须落在 `code` 范围内。
+   - 每个 state 必须包含 `nodes`、`edges`、`pointers`、`frames`、`hud { label, value }`、`line`、`explain`。
+   - `nodes` 的 key 必须是 `scene.nodes` 中已声明的 id；未列出的节点会保留上一状态，隐藏节点用 `is-hidden`。
+   - `edges` 的 `from` / `to` 必须是已声明节点，`kind` 只支持 `fwd`、`rev`、`built`。
+   - `pointers` 的 `key` 在单个 state 内唯一；未绑定节点时必须提供 `unboundX` 或 `yPct`，可选 `yRef` 对齐某一行。
+4. 运行 `npm run validate`，通过后再运行 `npm run build` 生成 `dist/`。
+5. `dist/` 是构建产物，不提交、不手动编辑；首页自动按 `id` 排序生成。
+
+## 渲染约定
+
+- 场景类型目前仅支持 `linked-list`。新增场景类型需在 `src/runtime/player.js` 的 `SCENE_RENDERERS` 注册渲染器，并在 `src/lib/validate.mjs` 的 `SUPPORTED_SCENES` 放行。
+- 节点坐标使用舞台百分比（`x`、`y`）。可用状态类：`idle`、`active`、`ahead`、`done`、`new-head`、`ghost`、`is-hidden`，可组合（如 `done active`）。
+- 指针配色类：`prev`、`curr`、`next`、`head`、`newhead`、`slow`、`fast`、`left`、`right`。新增指针类需在 `src/styles/problem.css` 添加 `.ptr.p-<cls>` 配色。
+- 多行布局用 `scene.rowLabels`，配色类为 `origin-label` / `new-label`。
+- 动画与代码高亮共用同一份 `states`，不要另建步骤数据。
+
+## 工作流
+
+- 修改题目数据后只运行 `npm run validate && npm run build` 即可。
+- 不需要截图或浏览器检查动画，避免浪费 token。

@@ -776,6 +776,8 @@
 
   .ptr.p-slow{--ptr-c:#0f766e;--ptr-bg:#effcf9;--ptr-bd:#99f6e4;}
   .ptr.p-fast{--ptr-c:#7c3aed;--ptr-bg:#f7f3ff;--ptr-bd:#ddd6fe;}
+  .ptr.p-left{--ptr-c:#2563eb;--ptr-bg:#eff6ff;--ptr-bd:#bfdbfe;}
+  .ptr.p-right{--ptr-c:#7c3aed;--ptr-bg:#f7f3ff;--ptr-bd:#ddd6fe;}
 
 
 /* Page transitions */
