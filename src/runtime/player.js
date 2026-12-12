@@ -535,10 +535,60 @@
     }
   }
 
+  class BarsScene extends NodeScene {
+    constructor(stage, solution) {
+      super(stage, solution);
+      stage.classList.add('scene-bars');
+      var width = solution.scene && solution.scene.barWidth;
+      if (width != null) {
+        this.nodeDefs.forEach(function (def) {
+          var el = this.nodeEls[def.id];
+          if (el) el.style.width = width + '%';
+        }, this);
+      }
+    }
+
+    render(state) {
+      var scene = this.scene || {};
+      var baseline = scene.baseline != null ? scene.baseline : 74;
+      var topReserve = scene.topReserve != null ? scene.topReserve : 18;
+      var maxValue = 0;
+
+      this.nodeDefs.forEach(function (def) {
+        var value = Number(def.value);
+        if (isFinite(value) && value > maxValue) maxValue = value;
+      });
+
+      var nodes = {};
+      Object.keys(state.nodes || {}).forEach(function (id) {
+        var data = state.nodes[id];
+        var def = this.nodeDefs.find(function (n) { return n.id === id; });
+        var value = def ? Number(def.value) : 0;
+        if (!isFinite(value) || value < 0) value = 0;
+        var heightPct = maxValue > 0 ? (value / maxValue) * (baseline - topReserve) : 0;
+        heightPct = Math.max(1.6, heightPct);
+        nodes[id] = { x: data.x, y: baseline - heightPct / 2, state: data.state };
+        var el = this.nodeEls[id];
+        if (el) el.style.height = heightPct.toFixed(2) + '%';
+      }, this);
+
+      var merged = {};
+      Object.keys(state).forEach(function (key) { merged[key] = state[key]; });
+      merged.nodes = nodes;
+      super.render(merged);
+    }
+
+    destroy() {
+      this.stage.classList.remove('scene-bars');
+      super.destroy();
+    }
+  }
+
   var SCENE_RENDERERS = {
     'linked-list': NodeScene,
     'array': NodeScene,
-    'binary-tree': TreeScene
+    'binary-tree': TreeScene,
+    'bars': BarsScene
   };
 
   /* ───────────────── Page controller ───────────────── */

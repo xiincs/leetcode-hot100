@@ -924,6 +924,19 @@
   .legend-swatch.chip.water{background:#c9d9ec;}
   .legend-swatch.chip.ahead{background:#c4b5fd;}
 
+  /* Bars scene（柱状图） */
+  .stage.scene-bars .node{
+    border-radius:7px 7px 3px 3px;
+    font-size:calc(var(--node-size) * .28);
+    box-shadow:0 4px 12px rgba(28,39,59,.05), 0 1px 2px rgba(28,39,59,.03);
+  }
+  .stage.scene-bars .node.idle{
+    background:linear-gradient(180deg,#f4f8fd,#e9f0f9);
+    border-color:#d7e2ee;
+    color:#55677f;
+  }
+  .stage.scene-bars .node .node-val{transform:none;}
+
   /* Hash-map panel */
   .map-panel{
     position:absolute;left:50%;bottom:6.5%;
