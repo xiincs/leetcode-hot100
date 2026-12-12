@@ -224,11 +224,68 @@
     font-family:var(--sans);font-size:9px;font-weight:750;
     letter-spacing:.08em;color:#95a2b5;
   }
+  .case-scroller{
+    position:relative;
+    flex:1;
+    min-width:0;
+    display:flex;
+    align-items:stretch;
+  }
+  .case-scroller::before,
+  .case-scroller::after{
+    content:"";
+    position:absolute;top:0;bottom:0;
+    width:34px;
+    z-index:2;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .case-scroller::before{
+    left:0;
+    background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.92) 32%,rgba(255,255,255,0) 100%);
+  }
+  .case-scroller::after{
+    right:0;
+    background:linear-gradient(270deg,#fff 0%,rgba(255,255,255,.92) 32%,rgba(255,255,255,0) 100%);
+  }
+  .case-scroller.can-left::before{opacity:1;}
+  .case-scroller.can-right::after{opacity:1;}
   .case-options{
     display:flex;align-items:stretch;gap:7px;
+    flex:1;
     min-width:0;overflow-x:auto;scrollbar-width:none;
+    overscroll-behavior-x:contain;
   }
   .case-options::-webkit-scrollbar{display:none;}
+  .case-arrow{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:3;
+    width:22px;height:22px;
+    padding:0;
+    display:grid;place-items:center;
+    border:1px solid #e3eaf3;
+    border-radius:50%;
+    background:rgba(255,255,255,.97);
+    color:#7b899d;
+    box-shadow:0 2px 8px rgba(28,39,59,.09);
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+  }
+  .case-arrow svg{width:10px;height:10px;display:block;}
+  .case-arrow.prev{left:1px;}
+  .case-arrow.next{right:1px;}
+  .case-arrow:not(:disabled){opacity:1;pointer-events:auto;}
+  .case-arrow:not(:disabled):hover{
+    color:#435268;
+    transform:translateY(-50%) scale(1.06);
+    box-shadow:0 3px 10px rgba(28,39,59,.13);
+  }
+  .case-arrow:disabled{opacity:0;pointer-events:none;transform:translateY(-50%) scale(.9);}
   .case-option{
     appearance:none;flex:0 0 auto;
     display:flex;align-items:center;gap:7px;

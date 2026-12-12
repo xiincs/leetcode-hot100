@@ -545,7 +545,10 @@
 
   var tabsEl = document.getElementById('tabs');
   var caseBarEl = document.getElementById('caseBar');
+  var caseScrollerEl = document.getElementById('caseScroller');
   var caseOptionsEl = document.getElementById('caseOptions');
+  var casePrevEl = document.getElementById('casePrev');
+  var caseNextEl = document.getElementById('caseNext');
   var exampleLabelEl = document.getElementById('exampleLabel');
   var exampleInputEl = document.getElementById('exampleInput');
   var exampleOutputEl = document.getElementById('exampleOutput');
@@ -613,6 +616,43 @@
     }
   }
 
+  function updateCaseScroll() {
+    if (!caseOptionsEl || !caseScrollerEl) return;
+    var max = caseOptionsEl.scrollWidth - caseOptionsEl.clientWidth;
+    var left = caseOptionsEl.scrollLeft;
+    var canLeft = max > 2 && left > 2;
+    var canRight = max > 2 && left < max - 2;
+    caseScrollerEl.classList.toggle('can-left', canLeft);
+    caseScrollerEl.classList.toggle('can-right', canRight);
+    if (casePrevEl) casePrevEl.disabled = !canLeft;
+    if (caseNextEl) caseNextEl.disabled = !canRight;
+  }
+
+  function scrollCases(dir) {
+    if (!caseOptionsEl) return;
+    var amount = Math.max(140, Math.round(caseOptionsEl.clientWidth * 0.72));
+    caseOptionsEl.scrollBy({ left: dir * amount, behavior: 'smooth' });
+  }
+
+  function revealActiveCase() {
+    if (!caseOptionsEl) return;
+    var active = caseOptionsEl.querySelector('.case-option.active');
+    if (!active) return;
+    if (caseOptionsEl.scrollWidth <= caseOptionsEl.clientWidth + 2) return;
+    active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }
+
+  function onCaseWheel(e) {
+    if (!caseOptionsEl) return;
+    var max = caseOptionsEl.scrollWidth - caseOptionsEl.clientWidth;
+    if (max <= 1) return;
+    var delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (!delta) return;
+    var unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? caseOptionsEl.clientWidth : 1);
+    e.preventDefault();
+    caseOptionsEl.scrollLeft += delta * unit;
+  }
+
   function renderCaseBar() {
     if (!caseBarEl || !caseOptionsEl) return;
     var cases = currentCases();
@@ -632,6 +672,10 @@
       '</button>';
     }).join('');
     updateExample();
+    requestAnimationFrame(function () {
+      updateCaseScroll();
+      revealActiveCase();
+    });
   }
 
   function updatePlayButton() {
@@ -839,6 +883,8 @@
   }
 
   if (caseOptionsEl) {
+    caseOptionsEl.addEventListener('scroll', updateCaseScroll, { passive: true });
+    caseOptionsEl.addEventListener('wheel', onCaseWheel, { passive: false });
     caseOptionsEl.addEventListener('click', function (e) {
       var target = e.target && e.target.closest ? e.target.closest('.case-option') : null;
       if (!target) return;
@@ -855,6 +901,13 @@
       var el = caseOptionsEl.querySelector('[data-case-index="' + next + '"]');
       if (el) el.focus();
     });
+  }
+
+  if (casePrevEl) {
+    casePrevEl.addEventListener('click', function () { scrollCases(-1); });
+  }
+  if (caseNextEl) {
+    caseNextEl.addEventListener('click', function () { scrollCases(1); });
   }
 
   document.addEventListener('keydown', function (e) {
@@ -878,6 +931,7 @@
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(function () {
       fitCode();
+      updateCaseScroll();
       if (view) {
         view.updateGeometry();
         view.follow(120);

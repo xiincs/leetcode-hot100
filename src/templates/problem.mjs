@@ -118,7 +118,15 @@ export function renderProblemPage(problem) {
 
       <div class="case-bar" id="caseBar" hidden>
         <span class="case-kicker">用例</span>
-        <div class="case-options" id="caseOptions" role="tablist" aria-label="选择用例"></div>
+        <div class="case-scroller" id="caseScroller">
+          <button class="case-arrow prev" id="casePrev" type="button" title="向左滚动用例" aria-label="向左滚动用例" disabled>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.2L5.4 8L10 12.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="case-options" id="caseOptions" role="tablist" aria-label="选择用例"></div>
+          <button class="case-arrow next" id="caseNext" type="button" title="向右滚动用例" aria-label="向右滚动用例" disabled>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.2L10.6 8L6 12.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="stage-wrap">
