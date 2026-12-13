@@ -82,7 +82,7 @@ export function renderProblemPage(problem) {
 <meta name="description" content="${escapeHtml(description)}" />
 <meta name="theme-color" content="#f5f7fb" />
 <style>html{background:#f5f7fb;}</style>
-<link rel="icon" type="image/svg+xml" href="../assets/favicons/favicon-chain.svg" />
+<link rel="icon" type="image/svg+xml" href="../assets/favicons/favicon-play.svg" />
 <link rel="stylesheet" href="../assets/problem.css" />
 </head>
 <body>
