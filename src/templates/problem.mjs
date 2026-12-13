@@ -181,7 +181,6 @@ export function renderProblemPage(problem) {
           <span class="file-name">Solution.java</span>
           <span class="file-method" id="fileMethod">${escapeHtml(first.file)}</span>
         </div>
-        <span class="lang-badge">Java</span>
       </div>
       <div class="code-body" id="codeBody">
         <div class="code-lines" id="codeLines">${initialCode}</div>
