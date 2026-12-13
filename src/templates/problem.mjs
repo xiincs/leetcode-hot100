@@ -170,7 +170,14 @@ export function renderProblemPage(problem) {
     <aside class="panel code-card" aria-label="Java 代码">
       <div class="editor-bar">
         <div class="file-info">
-          <span class="file-icon" aria-hidden="true">J</span>
+          <span class="file-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" focusable="false">
+              <path d="M6.7 10.4h10.6l-.8 5.3a2.7 2.7 0 0 1-2.7 2.4h-3.6a2.7 2.7 0 0 1-2.7-2.4l-.8-5.3Z" fill="currentColor"/>
+              <path d="M17.3 11.6h.9a2.35 2.35 0 0 1 0 4.7h-1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M5 20.4h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M9.9 8.6c-1.2-1.4.8-2.2-.1-3.6-.6-1 0-1.9.8-2.4M14 8.6c-1.2-1.4.8-2.2-.1-3.6-.6-1 0-1.9.8-2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
           <span class="file-name">Solution.java</span>
           <span class="file-method" id="fileMethod">${escapeHtml(first.file)}</span>
         </div>

@@ -690,10 +690,8 @@
     border:1px solid #ffe0b2;
     background:#fff4e2;
     color:#bf6e09;
-    font-family:var(--sans);
-    font-size:10px;
-    font-weight:800;
   }
+  .file-icon svg{display:block;width:14px;height:14px;}
   .file-name{
     font-family:var(--sans);
     font-size:10.5px;
