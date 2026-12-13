@@ -686,7 +686,7 @@
   .file-icon{
     width:21px;height:21px;flex:0 0 auto;
     display:grid;place-items:center;
-    color:#bf6e09;
+    color:var(--accent);
   }
   .file-icon svg{display:block;width:17px;height:17px;}
   .file-name{
