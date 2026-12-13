@@ -57,7 +57,7 @@ export function renderIndexPage(problems, options) {
 <meta name="description" content="LeetCode Hot 100 交互动画题解：左侧分步动画，右侧完整 Java 代码，一屏阅读。" />
 <meta name="theme-color" content="#f5f7fb" />
 <style>html{background:#f5f7fb;}</style>
-<link rel="icon" type="image/svg+xml" href="assets/favicons/favicon-nodes.svg" />
+<link rel="icon" type="image/svg+xml" href="assets/favicons/favicon-chain.svg" />
 <link rel="stylesheet" href="assets/index.css" />
 </head>
 <body>
