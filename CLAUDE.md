@@ -24,6 +24,7 @@
 - 节点坐标使用舞台百分比（`x`、`y`）。可用状态类：`idle`、`active`、`ahead`、`done`、`new-head`、`ghost`、`is-hidden`，可组合（如 `done active`）。
 - 指针配色类：`prev`、`curr`、`next`、`head`、`newhead`、`slow`、`fast`、`left`、`right`。新增指针类需在 `src/styles/problem.css` 添加 `.ptr.p-<cls>` 配色。
 - 多行布局用 `scene.rowLabels`，配色类为 `origin-label` / `new-label`。
+- 节点数量多、连线拥挤时可用 `scene.nodeSize` 覆盖节点直径（CSS 长度字符串，如 `clamp(34px, 3.3vw, 48px)`）。
 - 多用例通过解法层 `cases` 声明，切换用例会重建场景并从第 1 步开始；代码与解法信息保持不变。
 - 动画与代码高亮共用同一份 `states`，不要另建步骤数据。
 

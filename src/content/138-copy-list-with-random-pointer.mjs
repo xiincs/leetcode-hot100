@@ -31,9 +31,10 @@ function copyId(index) {
   return 'c' + (index + 1);
 }
 
-function columnXs(count) {
+function columnXs(count, span) {
   if (count <= 1) return [50];
-  const step = Math.min(13, 72 / (count - 1));
+  const width = span == null ? 72 : span;
+  const step = Math.min(13, width / (count - 1));
   const xs = [];
   for (let i = 0; i < count; i++) xs.push(50 + (i - (count - 1) / 2) * step);
   return xs;
@@ -254,6 +255,7 @@ function makeWeaveScene(item) {
   });
   return {
     type: 'linked-list',
+    nodeSize: 'clamp(34px, 3.3vw, 48px)',
     nodes: nodes,
     rowLabels: []
   };
@@ -330,7 +332,7 @@ function buildWeave(item) {
   const values = item.values;
   const random = item.random;
   const total = values.length;
-  const interXs = columnXs(2 * total);
+  const interXs = columnXs(2 * total, 86);
   const finalXs = columnXs(total);
   const states = [];
 

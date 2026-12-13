@@ -117,6 +117,11 @@
       this.stage = stage;
       this.solution = solution;
       this.scene = solution.scene || {};
+      if (this.scene.nodeSize != null) {
+        this.stage.style.setProperty('--node-size', String(this.scene.nodeSize));
+      } else {
+        this.stage.style.removeProperty('--node-size');
+      }
       this.nodeDefs = Array.isArray(this.scene.nodes) ? this.scene.nodes : [];
       this.nodeEls = {};
       this.edgeEls = new Map();
@@ -505,6 +510,7 @@
       if (this.ro) this.ro.disconnect();
       this.raf = null;
       this.ro = null;
+      this.stage.style.removeProperty('--node-size');
       this.stage.innerHTML = '';
     }
   }
