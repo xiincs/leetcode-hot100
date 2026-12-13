@@ -812,11 +812,25 @@
     updatePlayButton();
   }
 
+  function ensureActiveLineVisible() {
+    var active = codeLinesEl.querySelector('.code-line.active');
+    if (!active) return;
+    var bodyRect = codeBodyEl.getBoundingClientRect();
+    var lineRect = active.getBoundingClientRect();
+    var pad = 6;
+    if (lineRect.top < bodyRect.top + pad) {
+      codeBodyEl.scrollTop -= bodyRect.top + pad - lineRect.top;
+    } else if (lineRect.bottom > bodyRect.bottom - pad) {
+      codeBodyEl.scrollTop += lineRect.bottom - bodyRect.bottom + pad;
+    }
+  }
+
   function highlightCode(lines) {
     var wanted = new Set(lines || []);
     codeLinesEl.querySelectorAll('.code-line').forEach(function (el) {
       el.classList.toggle('active', wanted.has(Number(el.dataset.line)));
     });
+    ensureActiveLineVisible();
   }
 
   function applyStep(index) {
@@ -872,6 +886,7 @@
         '<span class="ct">' + highlightJava(line) + '</span>' +
       '</div>';
     }).join('');
+    codeBodyEl.scrollTop = 0;
     fitCode();
   }
 
@@ -894,6 +909,7 @@
 
       codeLinesEl.style.setProperty('--code-fs', fs.toFixed(2) + 'px');
       codeLinesEl.style.setProperty('--code-lh', lh.toFixed(2) + 'px');
+      ensureActiveLineVisible();
     });
   }
 
